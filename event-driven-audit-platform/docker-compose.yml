@@ -1,0 +1,7 @@
+services:
+  audit-tests:
+    build: .
+    container_name: event-driven-audit-tests
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+    command: ["pytest", "-v"]
