@@ -1,4 +1,4 @@
-name: Python Pytest & BDD CI
+name: Python Pytest & BDD CI (Docker Compose)
 
 on:
   push:
@@ -13,16 +13,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Build test container
+        run: docker compose build
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run Pytest & Gherkin BDD Suite
-        run: pytest -v --junitxml=reports/pytest-results.xml
+      - name: Run Pytest & Gherkin BDD Suite in Docker Compose
+        run: |
+          mkdir -p reports
+          docker compose run --rm \
+            -v "${{ github.workspace }}/reports:/app/reports" \
+            audit-tests \
+            pytest -v --junitxml=reports/pytest-results.xml
 
       - name: Upload Test Report
         if: always()
